@@ -12,7 +12,7 @@ GitHub 側:
 
 - 対象リポジトリが GitHub 上に作成済みで、PR を出せること
 - 既定ブランチが `main` であること（`workflow-lint.yml` の `push:` が `main` 固定）
-- `gh` CLI が認証済みであること（`gh auth status`）
+- `gh` CLI が認証済みであること（`gh repo list --limit 1` が成功すること）
 
 ローカル側:
 
@@ -67,19 +67,14 @@ gh actions-lock
 ステップ 1・2 で置いたファイルを commit して PR を作る。パスを配置したファイルに絞るのは、無関係な
 作業中の変更を巻き込まないため（上の表を変えたらここも合わせる）。
 
-```bash
-set -euo pipefail
-git switch -c ci/setup-github-workflows
-git add .github/dependabot.yml \
-  .github/workflows/actions.lock \
-  .github/workflows/workflow-lint.yml \
-  .github/workflows/dependabot-auto-label.yml
-# public の場合のみ
-git add .github/workflows/auto-merge.yml
-git commit -m "ci: set up GitHub Actions workflows and Dependabot"
-git push -u origin ci/setup-github-workflows
-gh pr create --fill
-```
+次のコマンドを 1 つずつ実行し、失敗したらそこで止める:
+
+1. `git switch -c ci/setup-github-workflows`
+2. `git add .github/dependabot.yml .github/workflows/actions.lock .github/workflows/workflow-lint.yml .github/workflows/dependabot-auto-label.yml`
+3. public の場合のみ `git add .github/workflows/auto-merge.yml`
+4. `git commit -m "ci: set up GitHub Actions workflows and Dependabot"`
+5. `git push -u origin ci/setup-github-workflows`
+6. `gh pr create --fill`
 
 ## ステップ 4: ユーザーにレビューとマージを依頼する
 
@@ -111,7 +106,11 @@ bash {SKILL_DIR}/setup.sh --repo "$(gh repo view --json nameWithOwner -q .nameWi
 最後に `main` に戻る。
 
 ```bash
-git switch main && git pull --ff-only
+git switch main
+```
+
+```bash
+git pull --ff-only
 ```
 
 ## 各ファイルの役割

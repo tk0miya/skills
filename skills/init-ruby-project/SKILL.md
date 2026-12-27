@@ -13,10 +13,10 @@ Ruby プロジェクトの初期セットアップを自動化するスキルで
 
 ### 実行環境
 
-以下を実行し、`gh` が認証済みか、`gh actions-lock` 拡張があるか、Bundler が 4.0.13 以降かをチェックする。
+以下を 1 つずつ実行し、`gh` が認証済みか、`gh actions-lock` 拡張があるか、Bundler が 4.0.13 以降かをチェックする。
 
 ```bash
-gh auth status
+gh repo list --limit 1
 gh actions-lock --version
 bundle --version
 ```
@@ -334,16 +334,14 @@ gemspec の `summary` / `homepage` など、および `bundle gem` の README �
 
 分岐するのは**コミットが 1 つでもあるか**（`git rev-parse --verify -q HEAD`）。手動で `bundle gem` を
 実行しただけのディレクトリは履歴が無く、`git status` には雛形がまるごと並ぶ。この場合はブランチも
-初回コミットもこのスキルが作るので、既存ファイルごと 1 つ目のコミットに含めてよい:
+初回コミットもこのスキルが作るので、既存ファイルごと 1 つ目のコミットに含めてよい。
+次のコマンドを 1 つずつ実行し、失敗したらそこで止める:
 
-```bash
-set -e
-[[ -e .git ]] || git init
-gh actions-lock
-git add -A
-git diff --cached --quiet || git commit -m "Initial commit"
-[[ "$(git symbolic-ref -q --short HEAD)" == "main" ]] || git branch -m main   # ワークフローが main 固定
-```
+1. `.git` が無ければ `git init`
+2. `gh actions-lock`
+3. `git add -A`
+4. `git commit -m "Initial commit"`（ステージした差分が無ければ飛ばす）
+5. 現在のブランチが `main` でなければ `git branch -m main`（ワークフローが `main` 固定のため）
 
 コミットが既にある場合は、ユーザーの履歴とブランチを尊重して次のようにする。
 
@@ -362,14 +360,12 @@ git status --porcelain
 ```
 
 事前チェックの時点で見つけていた変更（ユーザーの作業）が残っていたら、コミットせずにどうするかを
-ユーザーに確認する。このスキルの変更だけであることを確認できたらコミットする:
+ユーザーに確認する。このスキルの変更だけであることを確認できたら、次のコマンドを 1 つずつ
+実行してコミットする。失敗したらそこで止める:
 
-```bash
-set -e
-gh actions-lock
-git add -A
-git diff --cached --quiet || git commit -m "Set up the Ruby project tooling"
-```
+1. `gh actions-lock`
+2. `git add -A`
+3. `git commit -m "Set up the Ruby project tooling"`（ステージした差分が無ければ飛ばす）
 
 リポジトリ作成済みの場合は、続けて `git push` する（新規作成の場合は 2 の
 `gh repo create --push` が push する）。作業ブランチにコミットした場合は PR を作成する。
