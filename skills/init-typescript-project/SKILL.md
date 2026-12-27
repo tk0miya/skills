@@ -169,6 +169,17 @@ npx biome init --jsonc
 - `formatter`: `{ "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 }`
 - `javascript.formatter`: `{ "quoteStyle": "double" }`
 - `linter.domains`: `{ "types": "all" }`（型推論が必要なルールを有効化する）
+- `linter.rules.suspicious.noUnnecessaryConditions`: `"off"`。`types` domain を有効にすると働くが、
+  Biome の型推論が必要な null ガードまで「不要」と報告し、指摘どおりに消すと実行時に落ちるため。
+  理由が分かるよう、設定の直前に次のコメントを書く:
+
+  ```jsonc
+  // Off until Biome's type inference stops reporting guards that are
+  // actually required. Deleting a flagged guard produces a null
+  // dereference at runtime, so the rule cannot be acted on as it stands.
+  // https://github.com/biomejs/biome/issues/11360 - useRef(...).current
+  // https://github.com/biomejs/biome/issues/10781 - optional chaining
+  ```
 - `assist.actions.source.organizeImports`: `"on"`
 
 ### テンプレートファイルのコピー
