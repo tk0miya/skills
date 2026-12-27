@@ -75,7 +75,7 @@ Phase 0 の質問と一緒に伝える（何をスキップして何の名前で
 
 | 項目 | 質問する条件 |
 |---|---|
-| 対象 Node.js バージョン（例: 24） | 常時 |
+| 対象 Node.js バージョン（例: 26） | 常時 |
 | GitHub リポジトリを今すぐ作成するか（yes / no）。yes の場合は visibility（public / private） | リポジトリ作成済みでない場合 |
 
 `package.json` の `engines.node` が設定済みなら、その値を対象 Node.js バージョンの既定値として提示する。
@@ -192,6 +192,13 @@ npx biome init --jsonc
 | プレースホルダー | 置換値 |
 |---|---|
 | `{{NODE_VERSION}}` | Phase 0 で入力した対象 Node.js バージョン |
+
+ワークフローの `node-version` は `lts/*` や `node-version-file` にせず、メジャー番号で書く。新しい LTS が
+出たことは n8n_tools の ghscan がこの番号を見て検知しており、番号でないと検知から漏れるため。
+
+後で Node.js のメジャーバージョンを上げるときは、ワークフローの `node-version`、`engines.node`、
+`@types/node`、（あれば）`.nvmrc` と devcontainer をまとめて上げ、`dependabot.yml` の `@types/node` の
+ignore から LTS になったバージョンを外す。
 
 #### 配置先
 
