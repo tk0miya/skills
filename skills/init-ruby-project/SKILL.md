@@ -214,13 +214,6 @@ gemspec の `required_ruby_version` や `.rubocop.yml` の `TargetRubyVersion` �
 | `workflows/rbs_collection.yml` | `.github/workflows/rbs_collection.yml` | 常時 |
 | `workflows/release.yml` | `.github/workflows/release.yml` | gem のプロジェクトの場合のみ |
 
-また、以下のテンプレートも配置する:
-
-| テンプレート | 配置先 | 条件 |
-|---|---|---|
-| `vscode/settings.json` | `.vscode/settings.json` | 常時 |
-| `vscode/extensions.json` | `.vscode/extensions.json` | 常時 |
-
 gem のプロジェクトでない場合は、配置した `Rakefile` から次の 1 行を削除する。
 
 ```ruby

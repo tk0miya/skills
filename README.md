@@ -55,7 +55,6 @@ Run it in the project directory. Sets up the following automatically:
 - RuboCop / Steep configuration files
 - Ruby-specific GitHub Actions workflows (CI, rbs_collection, release) and Dependabot config (bundler)
 - Claude Code hooks tailored for Ruby (rbs-inline, pre-commit checks, sig protection)
-- VSCode settings
 - GitHub repository creation
 
 It inspects the current directory and skips whatever is already done, so it also works on a
@@ -75,7 +74,6 @@ Sets up the following automatically:
 - Scaffolding, tsconfig / Biome / Vitest configuration files
 - TypeScript-specific GitHub Actions workflows (CI, biome-migrate) and Dependabot config (npm)
 - Claude Code hooks tailored for TypeScript (pre-commit checks)
-- VSCode settings
 - GitHub repository creation
 
 Delegates the language-agnostic GitHub setup to `setup-github-workflows` and the general
