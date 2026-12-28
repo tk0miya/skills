@@ -36,14 +36,16 @@ gh repo view --json visibility -q .visibility
 | テンプレート | 配置先 |
 |---|---|
 | `workflows/workflow-lint.yml` | `.github/workflows/workflow-lint.yml` |
-| `workflows/auto-merge.yml` | `.github/workflows/auto-merge.yml`（**private の場合は配置しない**） |
+| `workflows/auto-merge.yml` | `.github/workflows/auto-merge.yml`（**public の場合のみ**） |
+| `workflows/merge-labeled-prs.yml` | `.github/workflows/merge-labeled-prs.yml`（**private の場合のみ**） |
 | `workflows/dependabot-auto-label.yml` | `.github/workflows/dependabot-auto-label.yml` |
 | `dependabot.yml` | `.github/dependabot.yml`（既存が無い場合。ある場合は下記） |
 
 private リポジトリでは auto-merge（`gh pr merge --auto`）が実行できないため、
-`auto-merge.yml` は配置しない。`dependabot-auto-label.yml` はそのまま配置し、
-Dependabot の minor/patch PR に `auto-merge` ラベルを付与するところまでに留める
-（マージは人手で行う）。
+`auto-merge.yml` の代わりに `merge-labeled-prs.yml` を配置する。`auto-merge` ラベルが付いた
+PR のうち、すべてのチェックが成功しているものを 1 日 1 回マージする。ブランチ保護が無く、
+どのチェックが必須かは区別されないので、テストを実行する CI が無いリポジトリでは
+lint が通っただけでマージされる。
 
 `.github/dependabot.yml` が既に存在する場合（別の ecosystem が置かれている場合など）は
 上書きせず、`github-actions` の `package-ecosystem` エントリが無ければ、テンプレートの当該
@@ -71,7 +73,8 @@ gh actions-lock
 
 1. `git switch -c ci/setup-github-workflows`
 2. `git add .github/dependabot.yml .github/workflows/actions.lock .github/workflows/workflow-lint.yml .github/workflows/dependabot-auto-label.yml`
-3. public の場合のみ `git add .github/workflows/auto-merge.yml`
+3. public の場合は `git add .github/workflows/auto-merge.yml`、private の場合は
+   `git add .github/workflows/merge-labeled-prs.yml`
 4. `git commit -m "ci: set up GitHub Actions workflows and Dependabot"`
 5. `git push -u origin ci/setup-github-workflows`
 6. `gh pr create --fill`
@@ -118,7 +121,8 @@ git pull --ff-only
 | ファイル | 役割 |
 |---|---|
 | `workflow-lint.yml` | push / pull_request 時に GitHub Actions ワークフローを actionlint と zizmor で lint する |
-| `auto-merge.yml` | `auto-merge` ラベルが付いた PR を自動で approve & auto-merge する |
+| `auto-merge.yml` | `auto-merge` ラベルが付いた PR を自動で approve & auto-merge する（public のみ） |
+| `merge-labeled-prs.yml` | `auto-merge` ラベルが付いた PR のうち、チェックがすべて成功したものを毎日 10:00 JST にマージする（private のみ） |
 | `dependabot-auto-label.yml` | Dependabot の minor / patch 更新 PR に `auto-merge` ラベルを自動付与する |
 | `dependabot.yml` | GitHub Actions の依存を週次で更新する |
 | `actions.lock` | テンプレートではなくステップ 2 で生成する。workflow が使うアクションを推移的な依存まで commit SHA で固定する |
@@ -131,4 +135,5 @@ git pull --ff-only
 Client ID は `setup.sh` 冒頭の定数と一致していること。
 
 - [ ] GitHub App「PR auto merger」が対象リポジトリにインストールされていること
+  （private の場合は、Workflows の Read and write 権限も承認済みであること）
 - [ ] GitHub App「repo housekeeper」が対象リポジトリにインストールされていること

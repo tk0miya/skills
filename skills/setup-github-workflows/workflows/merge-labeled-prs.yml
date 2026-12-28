@@ -1,0 +1,84 @@
+name: Merge labeled Pull Requests
+
+# Private repositories on the free plan have neither auto-merge nor branch
+# protection, so this workflow checks the CI results by itself before merging.
+on:
+  schedule:
+    - cron: "0 1 * * *" # 10:00 JST
+  workflow_dispatch:
+
+permissions:
+  checks: read
+  contents: read
+  pull-requests: read
+  statuses: read
+
+concurrency:
+  group: merge-labeled-prs
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/create-github-app-token@v3.5.0
+        id: app-token
+        with:
+          client-id: ${{ vars.PR_AUTO_MERGER_CLIENT_ID }}
+          private-key: ${{ secrets.PR_AUTO_MERGER_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          # Required to merge updates of the workflows
+          permission-workflows: write
+      - name: Merge the Pull Requests that passed CI
+        env:
+          GH_REPO: ${{ github.repository }}
+          READ_TOKEN: ${{ github.token }}
+          MERGE_TOKEN: ${{ steps.app-token.outputs.token }}
+          QUERY: |
+            query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                pullRequests(states: OPEN, labels: ["auto-merge"], first: 100) {
+                  nodes {
+                    number
+                    isDraft
+                    mergeable
+                    headRefOid
+                    commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+                  }
+                }
+              }
+            }
+          FILTER: |
+            .data.repository.pullRequests.nodes[]
+            | (.commits.nodes[0].commit.statusCheckRollup.state // "NONE") as $checks
+            | [
+                .number,
+                .headRefOid,
+                if .isDraft then "draft"
+                elif .mergeable != "MERGEABLE" then "mergeable is \(.mergeable)"
+                elif $checks != "SUCCESS" then "checks are \($checks)"
+                else "ready"
+                end
+              ]
+            | @tsv
+        run: |
+          pull_requests=$(GH_TOKEN="$READ_TOKEN" gh api graphql \
+            -f query="$QUERY" -f owner="${GH_REPO%/*}" -f name="${GH_REPO#*/}" --jq "$FILTER")
+
+          failed=0
+          while IFS=$'\t' read -r number sha state; do
+            [ -n "$number" ] || continue
+            if [ "$state" != "ready" ]; then
+              echo "#$number: skipped ($state)"
+              continue
+            fi
+            # Pin the merge to the verified commit so that a newly pushed, untested commit is never merged
+            if GH_TOKEN="$MERGE_TOKEN" gh pr merge "$number" --merge --match-head-commit "$sha"; then
+              echo "#$number: merged"
+            else
+              echo "::error::Failed to merge #$number"
+              failed=1
+            fi
+          done <<< "$pull_requests"
+          exit "$failed"
