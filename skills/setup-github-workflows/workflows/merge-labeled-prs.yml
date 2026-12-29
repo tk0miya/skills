@@ -63,8 +63,16 @@ jobs:
               ]
             | @tsv
         run: |
-          pull_requests=$(GH_TOKEN="$READ_TOKEN" gh api graphql \
-            -f query="$QUERY" -f owner="${GH_REPO%/*}" -f name="${GH_REPO#*/}" --jq "$FILTER")
+          # GitHub computes the mergeability in the background and returns UNKNOWN until it is done,
+          # so query again until all of them are settled
+          for i in 1 2 3 4 5; do
+            pull_requests=$(GH_TOKEN="$READ_TOKEN" gh api graphql \
+              -f query="$QUERY" -f owner="${GH_REPO%/*}" -f name="${GH_REPO#*/}" --jq "$FILTER")
+            unknown=$(awk -F '\t' '$3 == "mergeable is UNKNOWN" { printf " #%s", $1 }' <<< "$pull_requests")
+            [ -n "$unknown" ] || break
+            echo "Mergeability is not computed yet (attempt $i):$unknown"
+            [ "$i" -eq 5 ] || sleep 10
+          done
 
           failed=0
           while IFS=$'\t' read -r number sha state; do
