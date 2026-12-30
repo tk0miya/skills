@@ -80,7 +80,7 @@ Phase 0 の質問と一緒に伝える（何をスキップして何の名前で
 | 項目 | 質問する条件 |
 |---|---|
 | 対象 Ruby バージョン（例: 3.3） | 常時 |
-| サポートする Ruby バージョン一覧（例: 3.2, 3.3, 3.4） | gem のプロジェクトの場合 |
+| サポートする Ruby バージョン一覧（例: 3.3, 3.4, 4.0, 4.1） | gem のプロジェクトの場合 |
 | GitHub リポジトリを今すぐ作成するか（yes / no）。yes の場合は visibility（public / private） | リポジトリ作成済みでない場合 |
 
 gemspec の `required_ruby_version` や `.rubocop.yml` の `TargetRubyVersion` が設定済みなら、その値を
@@ -197,7 +197,7 @@ gemspec の `required_ruby_version` や `.rubocop.yml` の `TargetRubyVersion` �
 |---|---|
 | `{{PROJECT_NAME_SNAKE}}` | プロジェクト名のハイフンをアンダースコアに変換したもの（例: `my-awesome-gem` → `my_awesome_gem`） |
 | `{{RUBY_VERSION}}` | Phase 0 で入力した対象 Ruby バージョン（最小バージョン） |
-| `{{RUBY_VERSIONS}}` | Phase 0 で入力したサポートバージョン一覧を JSON 配列形式に変換したもの（例: `["3.2", "3.3", "3.4"]`）。gem のプロジェクトの場合のみ使用 |
+| `{{RUBY_VERSIONS}}` | Phase 0 で入力したサポートバージョン一覧を JSON 配列形式に変換したもの（例: `["3.3", "3.4", "4.0", "4.1"]`）。gem のプロジェクトの場合のみ使用 |
 
 ### 配置先
 
@@ -393,7 +393,7 @@ bash {SKILL_DIR}/add-required-checks.sh \
 # サポートバージョンごとに --add-check を並べる
 bash {SKILL_DIR}/add-required-checks.sh \
   --repo "$(gh repo view --json nameWithOwner -q .nameWithOwner)" \
-  --add-check "Ruby 3.2" --add-check "Ruby 3.3" --add-check "Ruby 3.4"
+  --add-check "Ruby 3.3" --add-check "Ruby 3.4" --add-check "Ruby 4.0" --add-check "Ruby 4.1"
 ```
 
 ### 4. 言語非依存の GitHub セットアップ
